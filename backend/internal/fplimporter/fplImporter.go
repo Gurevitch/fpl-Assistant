@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	"bitbucket.org/Local/fpl-assistant/backend/internal/model"
@@ -33,6 +34,11 @@ func ImportFPLData(ctx context.Context) error {
 	}
 
 	db := repository.DB
+
+	if err := importEvents(db, data.Events); err != nil {
+		return fmt.Errorf("❌ insert gameweeks failed: %w", err)
+	}
+	log.Println("✅ Gameweeks imported")
 
 	for _, t := range data.Teams {
 		team := model.Team{
@@ -94,6 +100,31 @@ func importPlayers(db *gorm.DB, players []model.FplPlayer) error {
 			UpdatedAt:         time.Now(),
 			CreatedAt:         time.Now(),
 			IctIndex:          p.IctIndex,
+
+			Status:                   p.Status,
+			News:                     p.News,
+			NewsAdded:                p.NewsAdded,
+			ChanceOfPlayingNextRound: p.ChanceOfPlayingNextRound,
+			ChanceOfPlayingThisRound: p.ChanceOfPlayingThisRound,
+
+			Minutes:       p.Minutes,
+			Starts:        p.Starts,
+			PointsPerGame: parseFloat(p.PointsPerGame),
+			EpNext:        parseFloat(p.EpNext),
+			EpThis:        parseFloat(p.EpThis),
+
+			GoalsScored: p.GoalsScored,
+			Assists:     p.Assists,
+			CleanSheets: p.CleanSheets,
+			Bonus:       p.Bonus,
+			Bps:         p.Bps,
+
+			ExpectedGoals:            parseFloat(p.ExpectedGoals),
+			ExpectedAssists:          parseFloat(p.ExpectedAssists),
+			ExpectedGoalInvolvements: parseFloat(p.ExpectedGoalInvolvements),
+			ExpectedGoalsConceded:    parseFloat(p.ExpectedGoalsConceded),
+
+			ElementType: p.ElementType,
 		}
 
 		var existing model.Player
@@ -107,7 +138,8 @@ func importPlayers(db *gorm.DB, players []model.FplPlayer) error {
 			// Keep original start price
 			player.StartPrice = existing.StartPrice
 
-			// Check if any tracked fields changed
+			// Check if any tracked fields changed. Availability fields are
+			// included deliberately: a fresh injury flag must never be skipped.
 			if existing.TeamID == player.TeamID &&
 				existing.Position == player.Position &&
 				existing.CurrentPrice == player.CurrentPrice &&
@@ -120,7 +152,18 @@ func importPlayers(db *gorm.DB, players []model.FplPlayer) error {
 				existing.TransfersOutEvent == player.TransfersOutEvent &&
 				existing.ValueForm == player.ValueForm &&
 				existing.EventPoints == player.EventPoints &&
-				existing.IctIndex == player.IctIndex {
+				existing.IctIndex == player.IctIndex &&
+				existing.Status == player.Status &&
+				existing.News == player.News &&
+				eqIntPtr(existing.ChanceOfPlayingNextRound, player.ChanceOfPlayingNextRound) &&
+				existing.Minutes == player.Minutes &&
+				existing.Starts == player.Starts &&
+				existing.PointsPerGame == player.PointsPerGame &&
+				existing.EpNext == player.EpNext &&
+				existing.ExpectedGoalInvolvements == player.ExpectedGoalInvolvements &&
+				existing.GoalsScored == player.GoalsScored &&
+				existing.Assists == player.Assists &&
+				existing.Bonus == player.Bonus {
 				continue // ✅ Skip if unchanged
 			}
 
@@ -137,6 +180,53 @@ func importPlayers(db *gorm.DB, players []model.FplPlayer) error {
 	}
 	return nil
 }
+// parseFloat tolerates the empty strings and "None" values FPL occasionally
+// returns in place of a number.
+func parseFloat(s string) float64 {
+	f, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
+	if err != nil {
+		return 0
+	}
+	return f
+}
+
+func eqIntPtr(a, b *int) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return *a == *b
+}
+
+func importEvents(db *gorm.DB, events []model.FplEvent) error {
+	if len(events) == 0 {
+		return nil
+	}
+	rows := make([]model.Gameweek, 0, len(events))
+	for _, e := range events {
+		rows = append(rows, model.Gameweek{
+			ID:                e.ID,
+			Name:              e.Name,
+			DeadlineTime:      e.DeadlineTime,
+			Finished:          e.Finished,
+			DataChecked:       e.DataChecked,
+			IsPrevious:        e.IsPrevious,
+			IsCurrent:         e.IsCurrent,
+			IsNext:            e.IsNext,
+			AverageEntryScore: e.AverageEntryScore,
+			HighestScore:      e.HighestScore,
+			MostCaptainedID:   e.MostCaptained,
+		})
+	}
+	return db.Clauses(clause.OnConflict{
+		Columns: []clause.Column{{Name: "id"}},
+		DoUpdates: clause.AssignmentColumns([]string{
+			"name", "deadline_time", "finished", "data_checked",
+			"is_previous", "is_current", "is_next",
+			"average_entry_score", "highest_score", "most_captained_id",
+		}),
+	}).Create(&rows).Error
+}
+
 func importChips(db *gorm.DB, chips []model.FplChip) error {
 	for _, c := range chips {
 		ovBytes, err := json.Marshal(c.Overrides)

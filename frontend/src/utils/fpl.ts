@@ -1,7 +1,10 @@
 import type { Position, Team, Player } from '../types/fpl';
 
+// Every formation FPL permits: 3-5 DEF, 2-5 MID, 1-3 FWD. Keep this in sync
+// with legalFormations in backend/internal/advice/advice.go, so the backend can
+// never recommend a shape the pitch cannot render.
 export const ALLOWED_FORMATIONS = [
-    '4-5-1', '5-4-1', '3-5-2', '4-4-2', '5-3-2', '3-4-3', '4-3-3'
+    '4-5-1', '5-4-1', '3-5-2', '4-4-2', '5-3-2', '3-4-3', '4-3-3', '5-2-3'
 ] as const;
 
 export const mapPos = (v: any): Position => {

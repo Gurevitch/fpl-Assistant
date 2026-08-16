@@ -1,0 +1,159 @@
+---
+name: fpl-lineup-check
+description: Check an FPL squad before a gameweek deadline and say whether the starting XI, captain or vice-captain should change. Use when the user asks about their FPL team, lineup, starting XI, who to start or bench, who to captain, whether anyone is injured or flagged, or whether they need to make changes before the deadline. Triggers on "check my team", "my FPL lineup", "should I change my XI", "who should I captain", "any injuries in my squad", "am I set for the deadline".
+---
+
+# FPL lineup check
+
+Decide whether the user's starting XI needs changing before the next deadline,
+and explain why in terms they can act on.
+
+## Before anything else: know what season stage you are in
+
+This is the single most common way to get this task wrong. **FPL's `form` field
+reads `0.0` for every player before a season's first gameweek, and season totals
+still show the *previous* season until GW1 is played.** A confident "based on
+recent form" answer in that window is fabricated.
+
+Always read `data_mode` from the advice response and let it govern your language:
+
+| `data_mode` | What it means | How to talk about it |
+|---|---|---|
+| `preseason` | No gameweeks played. No recent-form data exists. | Say so plainly. Base advice on availability, fixture difficulty, FPL's `ep_next` projection and last season's minutes. Never claim a player is "in form". |
+| `early_season` | 1–2 gameweeks played. | Flag the small sample. Two blanks is not a trend. |
+| `in_season` | 3+ gameweeks played. | Recent form leads. Quote actual gameweek returns. |
+
+## Step 1 — get the entry ID
+
+The FPL entry ID is the number in `fantasy.premierleague.com/entry/<ID>/event/1`.
+
+Check `.claude/fpl.json` first:
+
+```bash
+cat .claude/fpl.json 2>/dev/null
+```
+
+Expected shape: `{"entry_id": 1234567}`. If the file is absent, ask the user for
+their entry ID and offer to save it there. Never guess an ID.
+
+## Step 2 — make sure the backend is running with fresh data
+
+```bash
+curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/v1/gameweeks
+```
+
+If that is not `200`, start the server (from the repo root, so the config path
+resolves):
+
+```bash
+go run ./backend/cmd
+```
+
+Then refresh the FPL data. This is also what pulls injury news, so it matters:
+
+```bash
+curl -s -X POST --max-time 300 http://localhost:8080/v1/admin/import-fpl
+```
+
+## Step 3 — sync the squad
+
+```bash
+curl -s -X POST http://localhost:8080/v1/entry/<ENTRY_ID>/sync
+```
+
+Three outcomes:
+
+- **`200`** — squad synced. Continue.
+- **`202` with `"status":"profile_only"`** — FPL has not published picks yet.
+  This is expected **before every deadline**, and especially before the season's
+  first one: `/api/entry/{id}/event/{gw}/picks/` returns 404 until the deadline
+  passes. Go to *Reading a squad before the deadline* below.
+- **`401`** — a supplied session cookie was rejected.
+
+### Reading a squad before the deadline
+
+Picks only become public after the deadline. Before it, there are exactly two
+honest options — offer both and let the user choose:
+
+1. **Read it from their logged-in browser.** If the user is signed in to FPL in
+   a browser you can drive, fetch it from the page context so their session
+   cookie applies:
+
+   ```js
+   await fetch('/api/my-team/' + ENTRY_ID + '/', {credentials:'include'}).then(r => r.json())
+   ```
+
+   First confirm they are actually signed in — `/api/me/` returning
+   `{"player":null}` means they are not, and the request will 403.
+
+   **Never log in on the user's behalf and never ask for their FPL password.**
+   If they are not signed in, ask them to sign in themselves, then retry.
+
+2. **Have them read the 15 names off the FPL site** and analyse from that.
+
+Do not present waiting as the only option, and do not silently analyse a stale
+post-deadline squad as if it were current.
+
+## Step 4 — get the recommendation
+
+```bash
+curl -s http://localhost:8080/v1/entry/<ENTRY_ID>/advice | python3 -m json.tool
+```
+
+Key response fields:
+
+- `data_mode`, `data_mode_note` — govern your framing (see the table above)
+- `changes_needed`, `swaps[]` — concrete out/in pairs with a `gain` and `reason`
+- `squad[]` — per player: `score`, `base_score`, `status`, `news`, `blank`,
+  `double`, `fixtures[]`, `recent_form[]`, `currently_starting`,
+  `recommended_starting`, `reasons[]`
+- `captain_id` / `captain_name` / `captain_note`, `vice_id` / `vice_name`
+- `warnings[]` — injured, doubtful or blank players currently in the XI
+- `recommended_formation` vs `current_formation`
+
+## Step 5 — report it
+
+Lead with the verdict, not the method. Structure:
+
+1. **One-line answer.** "Two changes needed before Friday" or "You're set — no
+   changes needed."
+2. **Urgent flags first.** Anyone injured, suspended or blanking who is
+   currently starting. Quote the actual `news` string — "Groin injury - Unknown
+   return date" is more useful than "he's flagged".
+3. **The swaps**, as `OUT → IN`, each with its one-line reason and projected gain.
+4. **Captain / vice**, with the reasoning.
+5. **The deadline**, in the user's local time, and how long is left.
+
+Rules of thumb:
+
+- A swap worth under ~0.5 projected points is noise. Say it is marginal rather
+  than presenting it as a required change.
+- Never recommend benching a player purely on a low projection when they are
+  fit and playing a normal fixture — say it is close and let the user decide.
+- An injured or blanking starter is *always* worth flagging, however small the
+  projected gain.
+- Quote fixture difficulty in words as well as the number ("away at Liverpool,
+  FDR 5 — very hard").
+- If `warnings[]` is non-empty, never open with "no changes needed".
+
+## Fallback: no backend
+
+If the Go server cannot run, the same call can be made directly against FPL.
+Note that `form` is `0.0` pre-season here too — the same `data_mode` caution
+applies, and you must work it out yourself from whether any gameweek is
+finished.
+
+```bash
+# Availability and projections for the whole game
+curl -s -H 'User-Agent: Mozilla/5.0' \
+  'https://fantasy.premierleague.com/api/bootstrap-static/' > /tmp/boot.json
+
+# Public picks — only works once the gameweek deadline has passed
+curl -s -H 'User-Agent: Mozilla/5.0' \
+  "https://fantasy.premierleague.com/api/entry/<ENTRY_ID>/event/<GW>/picks/"
+```
+
+The fields that matter per player: `status` (`a` available, `d` doubtful,
+`i` injured, `s` suspended, `u` unavailable), `news`,
+`chance_of_playing_next_round`, `ep_next`, `starts`, `minutes`,
+`expected_goal_involvements`.

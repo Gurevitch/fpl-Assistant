@@ -47,6 +47,8 @@ func newSQLiteDB(database string) (*gorm.DB, error) {
 		&model.Player{},
 		&model.Fixture{},
 		&model.Chip{},
+		&model.Gameweek{},
+		&model.PlayerGameweekStat{},
 		&model.UserTeam{},
 		&model.UserTeamPlayer{},
 	); err != nil {
