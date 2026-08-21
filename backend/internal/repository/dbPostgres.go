@@ -40,6 +40,7 @@ func newPostgresDB(ctx context.Context, username, password, host string, port in
 		&model.Chip{},
 		&model.Gameweek{},
 		&model.PlayerGameweekStat{},
+		&model.PriceChangeDeadline{},
 		&model.UserTeam{},
 		&model.UserTeamPlayer{},
 	); err != nil {

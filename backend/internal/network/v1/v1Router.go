@@ -49,8 +49,90 @@ func NewV1Router() chi.Router {
 	r.Post("/entry/{id}/sync", SyncEntryHandler)
 	r.Get("/entry/{id}", GetEntryHandler)
 	r.Get("/entry/{id}/advice", AdviceHandler)
+	r.Get("/entry/{id}/price-watch", PriceWatchHandler)
+
+	r.Get("/differentials", DifferentialsHandler)
+	r.Get("/price-watch", PriceWatchHandler)
 
 	return r
+}
+
+// DifferentialsHandler returns low-owned players who project to return points.
+//
+// Query params: max_own (percent, default 5), max_price (£m), position
+// (GK/DEF/MID/FWD), min_starts (default 15), limit (default 15),
+// entry (exclude a manager's existing squad).
+func DifferentialsHandler(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	opts := advice.DifferentialOpts{
+		MaxOwnership: floatParam(q.Get("max_own"), 5.0),
+		MaxPrice:     floatParam(q.Get("max_price"), 0),
+		Position:     strings.ToUpper(strings.TrimSpace(q.Get("position"))),
+		MinStarts:    intParam(q.Get("min_starts"), 15),
+		Limit:        intParam(q.Get("limit"), 15),
+	}
+
+	// Exclude players the manager already owns, so the list is actionable.
+	if entryID := intParam(q.Get("entry"), 0); entryID > 0 {
+		var team model.UserTeam
+		if err := repository.DB.Where("entry_id = ?", entryID).First(&team).Error; err == nil {
+			var picks []model.UserTeamPlayer
+			repository.DB.Where("user_team_id = ?", team.ID).Find(&picks)
+			for _, p := range picks {
+				opts.ExcludeIDs = append(opts.ExcludeIDs, p.PlayerID)
+			}
+		}
+	}
+
+	picks, err := advice.FindDifferentials(repository.DB, opts)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"count": len(picks), "differentials": picks})
+}
+
+// PriceWatchHandler reports price pressure, optionally scoped to one squad.
+func PriceWatchHandler(w http.ResponseWriter, r *http.Request) {
+	entryID := 0
+	if raw := chi.URLParam(r, "id"); raw != "" {
+		entryID = intParam(raw, 0)
+	}
+
+	deadlines, err := fplimporter.LoadPriceChangeDeadlines(repository.DB)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	rep, err := advice.BuildPriceReport(repository.DB, entryID, deadlines)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, http.StatusOK, rep)
+}
+
+func floatParam(raw string, def float64) float64 {
+	if raw == "" {
+		return def
+	}
+	v, err := strconv.ParseFloat(raw, 64)
+	if err != nil {
+		return def
+	}
+	return v
+}
+
+func intParam(raw string, def int) int {
+	if raw == "" {
+		return def
+	}
+	v, err := strconv.Atoi(raw)
+	if err != nil {
+		return def
+	}
+	return v
 }
 
 func ImportFPLHandler(w http.ResponseWriter, r *http.Request) {

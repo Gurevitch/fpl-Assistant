@@ -70,7 +70,37 @@ func ImportFPLData(ctx context.Context) error {
 	}
 	log.Println("✅ Chips imported")
 
+	if err := importPriceChangeDeadlines(db, data.GameConfig.Settings.PriceChangeDeadlines); err != nil {
+		return fmt.Errorf("❌ insert price change deadlines failed: %w", err)
+	}
+	log.Printf("✅ Price change deadlines imported (%d)", len(data.GameConfig.Settings.PriceChangeDeadlines))
+
 	return nil
+}
+
+func importPriceChangeDeadlines(db *gorm.DB, deadlines []time.Time) error {
+	if len(deadlines) == 0 {
+		return nil
+	}
+	rows := make([]model.PriceChangeDeadline, 0, len(deadlines))
+	for _, d := range deadlines {
+		rows = append(rows, model.PriceChangeDeadline{At: d})
+	}
+	return db.Clauses(clause.OnConflict{DoNothing: true}).Create(&rows).Error
+}
+
+// LoadPriceChangeDeadlines returns every stored price-change timestamp in
+// chronological order.
+func LoadPriceChangeDeadlines(db *gorm.DB) ([]time.Time, error) {
+	var rows []model.PriceChangeDeadline
+	if err := db.Order("at ASC").Find(&rows).Error; err != nil {
+		return nil, fmt.Errorf("load price change deadlines: %w", err)
+	}
+	out := make([]time.Time, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, r.At)
+	}
+	return out, nil
 }
 
 func importPlayers(db *gorm.DB, players []model.FplPlayer) error {
@@ -124,6 +154,19 @@ func importPlayers(db *gorm.DB, players []model.FplPlayer) error {
 			ExpectedGoalInvolvements: parseFloat(p.ExpectedGoalInvolvements),
 			ExpectedGoalsConceded:    parseFloat(p.ExpectedGoalsConceded),
 
+			DefensiveContribution:         p.DefensiveContribution,
+			DefensiveContributionPer90:    p.DefensiveContributionPer90,
+			ClearancesBlocksInterceptions: p.ClearancesBlocksInterceptions,
+			Tackles:                       p.Tackles,
+			Recoveries:                    p.Recoveries,
+			CleanSheetsPer90:              p.CleanSheetsPer90,
+			GoalsConcededPer90:            p.GoalsConcededPer90,
+			StartsPer90:                   p.StartsPer90,
+
+			CostChangeEvent:    p.CostChangeEvent,
+			CostChangeStart:    p.CostChangeStart,
+			PriceChangePercent: parseFloat(p.PriceChangePercent),
+
 			ElementType: p.ElementType,
 		}
 
@@ -163,7 +206,10 @@ func importPlayers(db *gorm.DB, players []model.FplPlayer) error {
 				existing.ExpectedGoalInvolvements == player.ExpectedGoalInvolvements &&
 				existing.GoalsScored == player.GoalsScored &&
 				existing.Assists == player.Assists &&
-				existing.Bonus == player.Bonus {
+				existing.Bonus == player.Bonus &&
+				existing.DefensiveContribution == player.DefensiveContribution &&
+				existing.CostChangeEvent == player.CostChangeEvent &&
+				existing.CostChangeStart == player.CostChangeStart {
 				continue // ✅ Skip if unchanged
 			}
 

@@ -22,6 +22,13 @@ type Gameweek struct {
 	UpdatedAt time.Time `gorm:"autoUpdateTime" json:"-"`
 }
 
+// PriceChangeDeadline is a timestamp at which FPL applies price changes,
+// sourced from bootstrap-static's game_config.settings. Prices move overnight,
+// so buying a rising target a day earlier is worth real money.
+type PriceChangeDeadline struct {
+	At time.Time `gorm:"primaryKey" json:"at"`
+}
+
 // PlayerGameweekStat is one player's return in one gameweek, sourced from
 // /api/event/{gw}/live/. This is the table the "based on recent games" advice
 // actually reads from — bootstrap's `form` field is only a 30-day average and

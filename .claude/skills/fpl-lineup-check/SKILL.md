@@ -136,6 +136,17 @@ Rules of thumb:
   FDR 5 — very hard").
 - If `warnings[]` is non-empty, never open with "no changes needed".
 
+## Related: squad building and price timing
+
+This skill decides **who starts from the 15 already owned**. For finding *new*
+players — low-owned picks that gain rank, DEFCON defenders, cheap enablers — and
+for timing transfers around price changes, use the **`fpl-differentials`** skill
+instead.
+
+Two fields in the advice response bridge the two: each squad member carries
+`defcon_per_90` / `defcon_hit_chance` (defensive-contribution points, which FPL's
+own projection under-weights) and `ownership` / `price_direction`.
+
 ## Fallback: no backend
 
 If the Go server cannot run, the same call can be made directly against FPL.

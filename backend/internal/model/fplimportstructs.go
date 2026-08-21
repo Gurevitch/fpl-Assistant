@@ -3,10 +3,11 @@ package model
 import "time"
 
 type FplResponse struct {
-	Teams   []FplTeam   `json:"teams"`
-	Players []FplPlayer `json:"elements"`
-	Chips   []FplChip   `json:"chips"`
-	Events  []FplEvent  `json:"events"`
+	Teams      []FplTeam     `json:"teams"`
+	Players    []FplPlayer   `json:"elements"`
+	Chips      []FplChip     `json:"chips"`
+	Events     []FplEvent    `json:"events"`
+	GameConfig FplGameConfig `json:"game_config"`
 }
 
 type FplTeam struct {
@@ -93,6 +94,33 @@ type FplPlayer struct {
 	ExpectedAssists          string `json:"expected_assists"`
 	ExpectedGoalInvolvements string `json:"expected_goal_involvements"`
 	ExpectedGoalsConceded    string `json:"expected_goals_conceded"`
+
+	// Defensive contributions (DEFCON). Unlike the expected-goals family, the
+	// per-90 fields here arrive as real JSON numbers rather than strings.
+	DefensiveContribution      int     `json:"defensive_contribution"`
+	DefensiveContributionPer90 float64 `json:"defensive_contribution_per_90"`
+
+	ClearancesBlocksInterceptions int `json:"clearances_blocks_interceptions"`
+	Tackles                       int `json:"tackles"`
+	Recoveries                    int `json:"recoveries"`
+
+	CleanSheetsPer90   float64 `json:"clean_sheets_per_90"`
+	GoalsConcededPer90 float64 `json:"goals_conceded_per_90"`
+	StartsPer90        float64 `json:"starts_per_90"`
+
+	// Price movement. price_change_percent is string-encoded like the other
+	// derived stats, despite the cost_change_* fields being plain integers.
+	CostChangeEvent    int    `json:"cost_change_event"`
+	CostChangeStart    int    `json:"cost_change_start"`
+	PriceChangePercent string `json:"price_change_percent"`
+}
+
+// FplGameConfig carries the subset of bootstrap-static's game_config we use —
+// principally the timestamps at which FPL applies price changes.
+type FplGameConfig struct {
+	Settings struct {
+		PriceChangeDeadlines []time.Time `json:"price_change_deadlines"`
+	} `json:"settings"`
 }
 
 type FplFixtureDTO struct {

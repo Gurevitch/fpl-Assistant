@@ -64,9 +64,116 @@ type Player struct {
 	ExpectedGoalInvolvements float64 `json:"expected_goal_involvements"`
 	ExpectedGoalsConceded    float64 `json:"expected_goals_conceded"`
 
+	// --- Defensive contributions (DEFCON) -------------------------------
+	// DefensiveContribution is FPL's combined count of the actions that earn
+	// DEFCON points: clearances, blocks, interceptions and tackles for
+	// defenders, plus recoveries for midfielders and forwards.
+	DefensiveContribution      int     `json:"defensive_contribution"`
+	DefensiveContributionPer90 float64 `json:"defensive_contribution_per_90"`
+
+	ClearancesBlocksInterceptions int `json:"clearances_blocks_interceptions"`
+	Tackles                       int `json:"tackles"`
+	Recoveries                    int `json:"recoveries"`
+
+	CleanSheetsPer90   float64 `json:"clean_sheets_per_90"`
+	GoalsConcededPer90 float64 `json:"goals_conceded_per_90"`
+	StartsPer90        float64 `json:"starts_per_90"`
+
+	// --- Price movement --------------------------------------------------
+	// CostChangeEvent is this gameweek's price change in tenths of £m;
+	// CostChangeStart is the total change since the season opened.
+	CostChangeEvent    int     `json:"cost_change_event"`
+	CostChangeStart    int     `json:"cost_change_start"`
+	PriceChangePercent float64 `json:"price_change_percent"`
+
 	// ElementType is the raw FPL position id (1=GK 2=DEF 3=MID 4=FWD).
 	// Position above is the human-readable form derived from it.
 	ElementType int `json:"element_type"`
+}
+
+// DEFCON thresholds. These are game rules rather than API-provided values, so
+// they are encoded here: a defender needs 10 qualifying actions in a match to
+// earn the 2-point bonus, while midfielders and forwards need 12 (their count
+// also includes recoveries).
+const (
+	defconPointsAwarded  = 2
+	defconThresholdDef   = 10
+	defconThresholdOther = 12
+)
+
+// DefconThreshold is the number of defensive actions this player needs in a
+// single match to earn DEFCON points.
+func (p Player) DefconThreshold() int {
+	switch p.Position {
+	case "DEF", "GK":
+		return defconThresholdDef
+	default:
+		return defconThresholdOther
+	}
+}
+
+// DefconLikelihood estimates the chance of hitting the DEFCON threshold in a
+// given match, from the player's per-90 rate.
+//
+// This is a rough model: match-by-match counts are roughly Poisson, so a player
+// averaging exactly the threshold hits it around half the time. The ratio is
+// mapped onto a shallow curve rather than treated as a hard cutoff, because a
+// player averaging 8.9 against a threshold of 10 still clears it regularly.
+func (p Player) DefconLikelihood() float64 {
+	if p.DefensiveContributionPer90 <= 0 {
+		return 0
+	}
+	ratio := p.DefensiveContributionPer90 / float64(p.DefconThreshold())
+	switch {
+	case ratio >= 1.4:
+		return 0.85
+	case ratio >= 1.2:
+		return 0.70
+	case ratio >= 1.0:
+		return 0.55
+	case ratio >= 0.85:
+		return 0.35
+	case ratio >= 0.7:
+		return 0.20
+	case ratio >= 0.5:
+		return 0.08
+	default:
+		return 0.02
+	}
+}
+
+// ExpectedDefconPoints is the DEFCON contribution to a player's projected
+// score for one match.
+func (p Player) ExpectedDefconPoints() float64 {
+	return p.DefconLikelihood() * defconPointsAwarded
+}
+
+// NetTransfersEvent is transfers in minus out for the current gameweek. FPL
+// moves prices off net transfer momentum, so a large positive number means a
+// rise is likely and a large negative number means a fall.
+func (p Player) NetTransfersEvent() int {
+	return p.TransfersInEvent - p.TransfersOutEvent
+}
+
+// PriceDirection reports the likely next price move: "rise", "fall" or "hold".
+// The thresholds are deliberately coarse — FPL never publishes the real
+// formula, which also scales with a player's ownership base.
+func (p Player) PriceDirection() string {
+	net := p.NetTransfersEvent()
+	switch {
+	case net > 40000:
+		return "rise"
+	case net < -40000:
+		return "fall"
+	default:
+		return "hold"
+	}
+}
+
+// IsDifferential reports whether a player is owned by few enough managers to
+// gain rank when they return. 5% is the conventional dividing line.
+func (p Player) IsDifferential() bool {
+	return p.SelectedByPercent > 0 && p.SelectedByPercent < 5.0
 }
 
 func (Player) TableName() string {

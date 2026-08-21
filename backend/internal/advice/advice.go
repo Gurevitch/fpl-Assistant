@@ -83,6 +83,15 @@ type PlayerAdvice struct {
 	RecentForm  []GameweekReturn `json:"recent_form"`
 	RecentTotal int              `json:"recent_total"`
 
+	// DefconPer90 and DefconHitChance expose the defensive-contribution
+	// component of Score, which drives cheap-defender value.
+	DefconPer90     float64 `json:"defcon_per_90"`
+	DefconHitChance float64 `json:"defcon_hit_chance"`
+
+	// Ownership and PriceDirection support differential and price decisions.
+	Ownership      float64 `json:"ownership"`
+	PriceDirection string  `json:"price_direction"`
+
 	CurrentlyStarting   bool `json:"currently_starting"`
 	RecommendedStarting bool `json:"recommended_starting"`
 	IsCaptain           bool `json:"is_captain"`
@@ -273,11 +282,21 @@ func evaluate(
 	minutes := minutesFactor(p, form, mode)
 
 	// Score every fixture separately so doubles accumulate correctly.
+	//
+	// DEFCON is added on top rather than folded into base: FPL's ep_next
+	// under-weights defensive contributions, and for a tackle-heavy defender or
+	// holding midfielder they can be the difference between a 2-point and a
+	// 6-point return.
 	total := 0.0
 	for _, f := range fixtures {
 		total += base * difficultyFactor(f.Difficulty) * homeFactor(f.IsHome)
+		total += p.ExpectedDefconPoints()
 	}
 	a.Score = round2(total * availability * minutes)
+	a.DefconPer90 = p.DefensiveContributionPer90
+	a.DefconHitChance = round2(p.DefconLikelihood())
+	a.Ownership = p.SelectedByPercent
+	a.PriceDirection = p.PriceDirection()
 
 	a.Reasons = explain(p, a, availability, minutes, mode)
 	return a
