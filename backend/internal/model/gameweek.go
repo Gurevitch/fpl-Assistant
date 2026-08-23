@@ -29,6 +29,15 @@ type PriceChangeDeadline struct {
 	At time.Time `gorm:"primaryKey" json:"at"`
 }
 
+// NotifyState is the watcher's memory of what it last saw, so alerts fire on a
+// real change rather than on every poll. Key is a stable identifier such as
+// "player:514" or "deadline:2".
+type NotifyState struct {
+	Key       string    `gorm:"primaryKey;size:120" json:"key"`
+	Value     string    `json:"value"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
 // PlayerGameweekStat is one player's return in one gameweek, sourced from
 // /api/event/{gw}/live/. This is the table the "based on recent games" advice
 // actually reads from — bootstrap's `form` field is only a 30-day average and

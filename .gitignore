@@ -1,0 +1,12 @@
+# Secrets — never commit. Use .env.example as the template.
+.env
+**/.env
+*.local.json
+
+# Local build output and databases
+/bin/
+*.db
+*.db-journal
+
+# Node
+node_modules/

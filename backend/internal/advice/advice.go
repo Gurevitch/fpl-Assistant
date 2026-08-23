@@ -41,12 +41,12 @@ var legalFormations = [][3]int{
 
 // FixtureNote is one match a player's club plays in the target gameweek.
 type FixtureNote struct {
-	OpponentID    uint   `json:"opponent_id"`
-	Opponent      string `json:"opponent"`
-	IsHome        bool   `json:"is_home"`
-	Difficulty    int    `json:"difficulty"`
+	OpponentID    uint       `json:"opponent_id"`
+	Opponent      string     `json:"opponent"`
+	IsHome        bool       `json:"is_home"`
+	Difficulty    int        `json:"difficulty"`
 	KickoffTime   *time.Time `json:"kickoff_time"`
-	DifficultyStr string `json:"difficulty_label"`
+	DifficultyStr string     `json:"difficulty_label"`
 }
 
 // GameweekReturn is a single past gameweek for a player.
@@ -71,11 +71,11 @@ type PlayerAdvice struct {
 	// BaseScore is the pre-adjustment expectation, useful for explaining Score.
 	BaseScore float64 `json:"base_score"`
 
-	Status      string `json:"status"`
-	StatusLabel string `json:"status_label"`
-	News        string `json:"news"`
-	ChanceOfPlaying *int `json:"chance_of_playing"`
-	Available   bool   `json:"available"`
+	Status          string `json:"status"`
+	StatusLabel     string `json:"status_label"`
+	News            string `json:"news"`
+	ChanceOfPlaying *int   `json:"chance_of_playing"`
+	Available       bool   `json:"available"`
 
 	Fixtures    []FixtureNote    `json:"fixtures"`
 	Blank       bool             `json:"blank"`

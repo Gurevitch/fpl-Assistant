@@ -226,6 +226,7 @@ func importPlayers(db *gorm.DB, players []model.FplPlayer) error {
 	}
 	return nil
 }
+
 // parseFloat tolerates the empty strings and "None" values FPL occasionally
 // returns in place of a number.
 func parseFloat(s string) float64 {

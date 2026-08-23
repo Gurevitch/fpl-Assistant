@@ -50,6 +50,7 @@ func newSQLiteDB(database string) (*gorm.DB, error) {
 		&model.Gameweek{},
 		&model.PlayerGameweekStat{},
 		&model.PriceChangeDeadline{},
+		&model.NotifyState{},
 		&model.UserTeam{},
 		&model.UserTeamPlayer{},
 	); err != nil {

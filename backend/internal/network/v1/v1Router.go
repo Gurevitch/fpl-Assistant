@@ -15,6 +15,7 @@ import (
 	"bitbucket.org/Local/fpl-assistant/backend/internal/ai"
 	"bitbucket.org/Local/fpl-assistant/backend/internal/fplimporter"
 	"bitbucket.org/Local/fpl-assistant/backend/internal/model"
+	"bitbucket.org/Local/fpl-assistant/backend/internal/notify"
 	"bitbucket.org/Local/fpl-assistant/backend/internal/repository"
 	"github.com/go-chi/chi"
 )
@@ -34,8 +35,19 @@ type syncReq struct {
 	Cookie string `json:"cookie"`
 }
 
+// Notifier is the channel used to push alerts and replies. It defaults to a
+// no-op so the app runs unconfigured; main replaces it when WhatsApp
+// credentials are present.
+var Notifier notify.Notifier = notify.Noop{}
+
 func NewV1Router() chi.Router {
 	r := chi.NewRouter()
+
+	// WhatsApp webhook: GET is Meta's one-time subscription challenge, POST
+	// carries inbound messages.
+	r.Get("/whatsapp/webhook", WhatsAppVerifyHandler)
+	r.Post("/whatsapp/webhook", WhatsAppWebhookHandler)
+	r.Post("/whatsapp/test", WhatsAppTestHandler)
 
 	r.Post("/admin/import-fpl", ImportFPLHandler)
 	r.Post("/admin/import-live", ImportLiveHandler)
@@ -111,6 +123,34 @@ func PriceWatchHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, rep)
+}
+
+// WhatsAppTestHandler sends a test message so the setup can be verified
+// without waiting for a real alert.
+func WhatsAppTestHandler(w http.ResponseWriter, r *http.Request) {
+	if Notifier.Name() == "noop" {
+		http.Error(w, "no notification channel configured — set WHATSAPP_PHONE_NUMBER_ID, "+
+			"WHATSAPP_RECIPIENT and WHATSAPP_ACCESS_TOKEN", http.StatusServiceUnavailable)
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
+	defer cancel()
+
+	alert := notify.Alert{
+		Kind:   notify.KindGeneral,
+		Title:  "✅ FPL Assistant connected",
+		Detail: "Alerts will arrive here. Reply with a question any time.",
+	}
+	if err := Notifier.SendAlert(ctx, alert); err != nil {
+		http.Error(w, "send failed: "+err.Error(), http.StatusBadGateway)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"status":           "sent",
+		"channel":          Notifier.Name(),
+		"free_form_window": Notifier.CanSendFreeForm(ctx),
+	})
 }
 
 func floatParam(raw string, def float64) float64 {
