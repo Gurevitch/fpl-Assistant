@@ -49,6 +49,27 @@ type FixtureNote struct {
 	DifficultyStr string     `json:"difficulty_label"`
 }
 
+// ScoreComponents records the inputs that produced a projection.
+//
+// Score is a product of these, so storing them alongside the projection is what
+// makes the model falsifiable: if projections are systematically high we can
+// see whether it is the fixture multiplier, the minutes discount or the base
+// expectation that is wrong, instead of guessing.
+type ScoreComponents struct {
+	Base         float64 `json:"base"`
+	Difficulty   float64 `json:"difficulty"`
+	Home         float64 `json:"home"`
+	Minutes      float64 `json:"minutes"`
+	Availability float64 `json:"availability"`
+	Defcon       float64 `json:"defcon"`
+
+	// Fixtures is 0 for a blank, 1 normally, 2 for a double.
+	Fixtures int `json:"fixtures"`
+	// FDR is the difficulty of the first fixture, for bucketing error by FDR.
+	FDR    int  `json:"fdr"`
+	IsHome bool `json:"is_home"`
+}
+
 // GameweekReturn is a single past gameweek for a player.
 type GameweekReturn struct {
 	Event   int `json:"event"`
@@ -87,6 +108,11 @@ type PlayerAdvice struct {
 	// component of Score, which drives cheap-defender value.
 	DefconPer90     float64 `json:"defcon_per_90"`
 	DefconHitChance float64 `json:"defcon_hit_chance"`
+
+	// Components breaks Score into its multiplicative parts so that when a
+	// projection misses, the error can be attributed to a specific factor
+	// rather than to the model as a whole.
+	Components ScoreComponents `json:"components"`
 
 	// Ownership and PriceDirection support differential and price decisions.
 	Ownership      float64 `json:"ownership"`
@@ -274,6 +300,7 @@ func evaluate(
 	// A blank gameweek scores zero regardless of quality.
 	if a.Blank {
 		a.Score = 0
+		a.Components = ScoreComponents{Base: round2(base), Fixtures: 0}
 		a.Reasons = append(a.Reasons, "No fixture this gameweek — will score 0.")
 		return a
 	}
@@ -293,6 +320,18 @@ func evaluate(
 		total += p.ExpectedDefconPoints()
 	}
 	a.Score = round2(total * availability * minutes)
+
+	a.Components = ScoreComponents{
+		Base:         round2(base),
+		Difficulty:   difficultyFactor(fixtures[0].Difficulty),
+		Home:         homeFactor(fixtures[0].IsHome),
+		Minutes:      round2(minutes),
+		Availability: round2(availability),
+		Defcon:       round2(p.ExpectedDefconPoints()),
+		Fixtures:     len(fixtures),
+		FDR:          fixtures[0].Difficulty,
+		IsHome:       fixtures[0].IsHome,
+	}
 	a.DefconPer90 = p.DefensiveContributionPer90
 	a.DefconHitChance = round2(p.DefconLikelihood())
 	a.Ownership = p.SelectedByPercent

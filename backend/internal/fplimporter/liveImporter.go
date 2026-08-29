@@ -50,6 +50,11 @@ func ImportLiveGameweek(ctx context.Context, db *gorm.DB, gw int) (int, error) {
 			ExpectedGoals:            parseFloat(s.ExpectedGoals),
 			ExpectedAssists:          parseFloat(s.ExpectedAssists),
 			ExpectedGoalInvolvements: parseFloat(s.ExpectedGoalInvolvements),
+
+			DefensiveContribution:         s.DefensiveContribution,
+			ClearancesBlocksInterceptions: s.ClearancesBlocksInterceptions,
+			Tackles:                       s.Tackles,
+			Recoveries:                    s.Recoveries,
 		})
 	}
 
@@ -60,6 +65,7 @@ func ImportLiveGameweek(ctx context.Context, db *gorm.DB, gw int) (int, error) {
 			"clean_sheets", "goals_conceded", "saves", "bonus", "bps",
 			"yellow_cards", "red_cards",
 			"expected_goals", "expected_assists", "expected_goal_involvements",
+			"defensive_contribution", "clearances_blocks_interceptions", "tackles", "recoveries",
 		}),
 	}).CreateInBatches(&rows, 500).Error
 	if err != nil {

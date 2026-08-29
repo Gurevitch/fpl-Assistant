@@ -232,4 +232,9 @@ type FplLiveStats struct {
 	ExpectedGoals            string `json:"expected_goals"`
 	ExpectedAssists          string `json:"expected_assists"`
 	ExpectedGoalInvolvements string `json:"expected_goal_involvements"`
+
+	DefensiveContribution         int `json:"defensive_contribution"`
+	ClearancesBlocksInterceptions int `json:"clearances_blocks_interceptions"`
+	Tackles                       int `json:"tackles"`
+	Recoveries                    int `json:"recoveries"`
 }

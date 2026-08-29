@@ -32,12 +32,14 @@ func newTestDB(t *testing.T) *gorm.DB {
 	if err := db.AutoMigrate(
 		&model.Team{}, &model.Player{}, &model.Fixture{}, &model.Gameweek{},
 		&model.PlayerGameweekStat{}, &model.UserTeam{}, &model.UserTeamPlayer{},
+		&model.ProjectionLog{},
 	); err != nil {
 		t.Fatalf("migrate: %v", err)
 	}
 	// Start from a clean slate — the shared in-memory DB persists per process.
 	for _, tbl := range []string{"teams", "Players", "fixtures", "gameweeks",
-		"player_gameweek_stats", "user_teams", "user_team_players"} {
+		"player_gameweek_stats", "user_teams", "user_team_players",
+		"projection_logs"} {
 		db.Exec("DELETE FROM " + tbl)
 	}
 	return db

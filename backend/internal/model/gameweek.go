@@ -64,5 +64,13 @@ type PlayerGameweekStat struct {
 	ExpectedAssists          float64 `json:"expected_assists"`
 	ExpectedGoalInvolvements float64 `json:"expected_goal_involvements"`
 
+	// DefensiveContribution is the count of qualifying defensive actions in
+	// this gameweek. Stored so a DEFCON projection can be scored against what
+	// actually happened rather than assumed correct.
+	DefensiveContribution         int `json:"defensive_contribution"`
+	ClearancesBlocksInterceptions int `json:"clearances_blocks_interceptions"`
+	Tackles                       int `json:"tackles"`
+	Recoveries                    int `json:"recoveries"`
+
 	UpdatedAt time.Time `gorm:"autoUpdateTime" json:"-"`
 }

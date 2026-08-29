@@ -64,6 +64,12 @@ func NewV1Router() chi.Router {
 	r.Get("/entry/{id}/price-watch", PriceWatchHandler)
 
 	r.Get("/differentials", DifferentialsHandler)
+
+	// Projection accuracy: log before a deadline, settle after the gameweek,
+	// then read the report.
+	r.Post("/admin/log-projections/{id}", LogProjectionsHandler)
+	r.Post("/admin/settle/{gw}", SettleProjectionsHandler)
+	r.Get("/accuracy", AccuracyHandler)
 	r.Get("/price-watch", PriceWatchHandler)
 
 	return r
@@ -151,6 +157,59 @@ func WhatsAppTestHandler(w http.ResponseWriter, r *http.Request) {
 		"channel":          Notifier.Name(),
 		"free_form_window": Notifier.CanSendFreeForm(ctx),
 	})
+}
+
+// LogProjectionsHandler records the current projections for a manager's squad
+// so they can be scored after the gameweek.
+func LogProjectionsHandler(w http.ResponseWriter, r *http.Request) {
+	entryID, err := entryIDParam(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	rec, err := advice.Build(repository.DB, entryID)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+	n, err := advice.LogProjections(repository.DB, rec)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"logged": n, "gameweek": rec.Gameweek, "data_mode": rec.DataMode,
+	})
+}
+
+// SettleProjectionsHandler scores logged projections for a played gameweek.
+func SettleProjectionsHandler(w http.ResponseWriter, r *http.Request) {
+	gw := intParam(chi.URLParam(r, "gw"), 0)
+	if gw <= 0 {
+		http.Error(w, "invalid gameweek", http.StatusBadRequest)
+		return
+	}
+	// Pull the gameweek's returns first, otherwise there is nothing to settle against.
+	if _, err := fplimporter.ImportLiveGameweek(r.Context(), repository.DB, gw); err != nil {
+		log.Printf("⚠️ live import for gw%d failed: %v", gw, err)
+	}
+	n, err := advice.SettleProjections(repository.DB, gw)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"settled": n, "gameweek": gw})
+}
+
+// AccuracyHandler reports how well the projections have held up. Pass
+// ?event=N to scope it to one gameweek.
+func AccuracyHandler(w http.ResponseWriter, r *http.Request) {
+	rep, err := advice.BuildAccuracyReport(repository.DB, intParam(r.URL.Query().Get("event"), 0))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	writeJSON(w, http.StatusOK, rep)
 }
 
 func floatParam(raw string, def float64) float64 {
