@@ -41,18 +41,23 @@ type Watcher struct {
 // FPL_WATCHLIST (comma-separated web names).
 func New(db *gorm.DB, n notify.Notifier, entryID int) *Watcher {
 	// Transfer targets worth tracking even when not in the squad, kept as a code
-	// default so the club-change trigger works with no configuration.
-	// FPL_WATCHLIST replaces the list entirely when set.
+	// default so alerts work with no configuration. FPL_WATCHLIST replaces the
+	// list entirely when set.
+	//
+	// Targets only: watched() already picks up everyone in the squad, so an
+	// owned player listed here is redundant.
 	//
 	// Matching is by web_name, which is NOT stable: FPL renamed Savinho to
 	// "Sávio" when it processed his move to Tottenham, silently dropping him
 	// from this list. If a watched player stops producing alerts, check their
 	// current web_name before concluding nothing has changed.
 	list := []string{
-		"Sávio", "Marmoush", // pending Spurs moves — club change is the buy trigger
-		"Gakpo", "Stach", "M.Sangaré", // midfield targets
-		"Barry",                       // forward target
-		"Egan", "Lacroix", "Tzolakis", // defender and goalkeeper targets
+		"Gakpo", "Tzolakis", // agreed GW4/GW5 moves — watch for price and news
+		"Sávio", "Marmoush", // Spurs moves done; the trigger now is a first
+		// attacking return, since no Spurs midfielder or forward has one yet
+		"Stach", "M.Sangaré", // midfield targets
+		"Barry",   // forward target
+		"Lacroix", // defender target
 	}
 	if raw := os.Getenv("FPL_WATCHLIST"); strings.TrimSpace(raw) != "" {
 		list = nil
