@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -53,8 +54,11 @@ func New(db *gorm.DB, n notify.Notifier, entryID int) *Watcher {
 	// current web_name before concluding nothing has changed.
 	list := []string{
 		"Gakpo", "Tzolakis", // agreed GW4/GW5 moves — watch for price and news
-		"Sávio", "Marmoush", // Spurs moves done; the trigger now is a first
-		// attacking return, since no Spurs midfielder or forward has one yet
+		// Spurs moves are done, so the club-change trigger is spent. What matters
+		// now is a first start or a first attacking return: no Spurs midfielder
+		// or forward has a goal or assist in three games, and Kudus (£6.5m,
+		// 0.1% owned) has not started one.
+		"Sávio", "Marmoush", "Kudus",
 		"Stach", "M.Sangaré", // midfield targets
 		"Barry",   // forward target
 		"Lacroix", // defender target
@@ -190,25 +194,31 @@ func signature(p model.Player) string {
 	if p.ChanceOfPlayingNextRound != nil {
 		chance = fmt.Sprintf("%d", *p.ChanceOfPlayingNextRound)
 	}
+	// News stays last: parseSig splits with a limit, so any "|" inside the news
+	// text lands in the final field instead of shifting every other one.
 	return strings.Join([]string{
 		p.Status,
 		chance,
 		fmt.Sprintf("%d", p.TeamID),
 		fmt.Sprintf("%.1f", p.CurrentPrice),
+		fmt.Sprintf("%d", p.Starts),
 		p.News,
 	}, "|")
 }
 
 type sig struct {
-	status, chance, teamID, price, news string
+	status, chance, teamID, price, starts, news string
 }
 
+// parseSig rejects signatures written by an older field layout. Poll saves the
+// new one straight after, so a layout change costs one silent cycle per player
+// rather than a burst of bogus alerts.
 func parseSig(s string) (sig, bool) {
-	parts := strings.SplitN(s, "|", 5)
-	if len(parts) != 5 {
+	parts := strings.SplitN(s, "|", 6)
+	if len(parts) != 6 {
 		return sig{}, false
 	}
-	return sig{parts[0], parts[1], parts[2], parts[3], parts[4]}, true
+	return sig{parts[0], parts[1], parts[2], parts[3], parts[4], parts[5]}, true
 }
 
 // diffAlerts turns a signature change into human-readable alerts.
@@ -230,6 +240,21 @@ func diffAlerts(prevRaw, curRaw string, p model.Player) []notify.Alert {
 			Title:  fmt.Sprintf("🔁 %s has changed club in FPL", name),
 			Detail: fmt.Sprintf("Now £%.1fm and eligible with his new team's fixtures.", p.CurrentPrice),
 		})
+	}
+
+	// A bench player winning a starting spot is the buy trigger for the cheap,
+	// low-owned targets on the watchlist — they never move on price, so without
+	// this the watcher would stay silent through the only change that matters.
+	// Compared as integers, since "10" sorts below "9" as a string.
+	if prevStarts, err1 := strconv.Atoi(prev.starts); err1 == nil {
+		if curStarts, err2 := strconv.Atoi(cur.starts); err2 == nil && prevStarts == 0 && curStarts > 0 {
+			out = append(out, notify.Alert{
+				Kind:  notify.KindTransfer,
+				Title: fmt.Sprintf("🎬 %s has made his first start", name),
+				Detail: fmt.Sprintf("£%.1fm, %.1f%% owned. Worth a look while he is still unowned.",
+					p.CurrentPrice, p.SelectedByPercent),
+			})
+		}
 	}
 
 	if prev.status != cur.status {
