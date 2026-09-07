@@ -46,8 +46,18 @@ type Player struct {
 	Starts        int     `json:"starts"`
 	PointsPerGame float64 `json:"points_per_game"`
 
-	// EpNext / EpThis are FPL's own expected-points projections. They are the
-	// most useful forward-looking number available before any games are played.
+	// EpNext / EpThis are FPL's own expected-points numbers, and are the best
+	// forward-looking figure available before any games are played.
+	//
+	// They are NOT fixture-aware. Measured on 2026-09-07, ep_next was exactly
+	// equal to form for 604 of 654 players; the 50 exceptions were flagged or
+	// injured, so the only adjustment FPL applies is for availability. A player
+	// facing the league's meanest defence and one facing its leakiest carry the
+	// same ep_next if their recent scoring matches.
+	//
+	// So ep_next must never be read as "expected points against this
+	// opponent". The fixture signal comes from the difficulty multiplier
+	// instead, which is why applying both is not double-counting.
 	EpNext float64 `json:"ep_next"`
 	EpThis float64 `json:"ep_this"`
 
