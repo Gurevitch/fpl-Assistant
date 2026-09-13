@@ -111,7 +111,45 @@ Key response fields:
 - `warnings[]` — injured, doubtful or blank players currently in the XI
 - `recommended_formation` vs `current_formation`
 
-## Step 5 — report it
+## Step 5 — check price movement
+
+```bash
+curl -s http://localhost:8080/v1/entry/<ENTRY_ID>/price-watch | python3 -m json.tool
+```
+
+Returns `next_price_change`, `upcoming_changes`, `squad_rising`, `squad_falling`.
+
+**First work out whether a price change can even happen before the deadline.**
+Changes run overnight, so a Saturday-morning deadline usually has none between
+now and kick-off. Compare `next_price_change` with the deadline and say which
+it is:
+
+- **No change before the deadline** — say so in one line and move on. Price is
+  then irrelevant to today's XI; it only affects team value and the *next*
+  transfer. Do not dress it up as urgent.
+- **A change lands first** — then it is actionable, and the timing rules in the
+  `fpl-differentials` skill apply (buy risers before, sell fallers before).
+
+**Gotcha: `price-watch` is built from the *synced* squad, not the live one.**
+Before a deadline the sync holds last gameweek's picks, so a player transferred
+out still appears and a player just bought is missing entirely. Cross-check the
+names against the live squad from Step 3 before reporting, and compute the
+missing player's direction yourself from
+`transfers_in_event − transfers_out_event` in `/v1/players`.
+
+What is worth reporting, and what is not:
+
+- **A rise on a player already owned is good news** — it grows team value.
+  Never frame it as a reason to sell.
+- **Heavy net outflow on an expensive owned player** is worth a flag, because
+  the value loss is permanent once it drops. It is *not* by itself a reason to
+  take a −4.
+- **A rising player the user plans to buy** is the one genuinely time-sensitive
+  case: every night of delay can cost £0.1m and may price them out.
+- Direction is inferred from net transfers, not a published formula. Say
+  "likely" and never state a rise as certain.
+
+## Step 6 — report it
 
 Lead with the verdict, not the method. Structure:
 
@@ -122,7 +160,9 @@ Lead with the verdict, not the method. Structure:
    return date" is more useful than "he's flagged".
 3. **The swaps**, as `OUT → IN`, each with its one-line reason and projected gain.
 4. **Captain / vice**, with the reasoning.
-5. **The deadline**, in the user's local time, and how long is left.
+5. **Price movement**, but only if it changes a decision — otherwise one line
+   saying no change lands before the deadline.
+6. **The deadline**, in the user's local time, and how long is left.
 
 Rules of thumb:
 
@@ -135,6 +175,16 @@ Rules of thumb:
 - Quote fixture difficulty in words as well as the number ("away at Liverpool,
   FDR 5 — very hard").
 - If `warnings[]` is non-empty, never open with "no changes needed".
+- **Never pick a captain off a season total or `form` alone — read
+  `recent_form[]` game by game first.** Both fields hide their own shape:
+  `form` is just a mean, so one 23-point week reads as "form 9.0" for a player
+  whose other three games were 2, 2 and 2. Compare the *median* game. A spiky
+  player is a fine differential punt and a bad armband.
+- **Fixture difficulty is set preseason and goes stale fast.** Before leaning on
+  an FDR, check what the opponent has actually conceded this season — a promoted
+  side on FDR 2 that has kept three clean sheets is not an easy fixture, and a
+  big club on FDR 4 that has shipped six is not a hard one. `ep_next` will not
+  catch this either; it carries no fixture information at all.
 
 ## Related: squad building and price timing
 
