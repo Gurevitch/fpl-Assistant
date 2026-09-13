@@ -53,15 +53,33 @@ func New(db *gorm.DB, n notify.Notifier, entryID int) *Watcher {
 	// from this list. If a watched player stops producing alerts, check their
 	// current web_name before concluding nothing has changed.
 	list := []string{
-		"Gakpo", "Tzolakis", // agreed GW4/GW5 moves — watch for price and news
-		// Spurs moves are done, so the club-change trigger is spent. What matters
-		// now is a first start or a first attacking return: no Spurs midfielder
-		// or forward has a goal or assist in three games, and Kudus (£6.5m,
-		// 0.1% owned) has not started one.
-		"Sávio", "Marmoush", "Kudus",
-		"Stach", "M.Sangaré", // midfield targets
-		"Barry",   // forward target
-		"Lacroix", // defender target
+		// GW5 shortlist to replace Szoboszlai (8-4-3-3 and fading). Price is the
+		// live risk here: Gibbs-White and Ødegaard are both drawing transfers in.
+		// Belloumi is the differential at 1.7% owned and £5.0m, but his 27 points
+		// sit on an xGI of 0.49 — watch for the regression, and for minutes,
+		// which have fallen 90 → 82 → 81 → 59.
+		"Gibbs-White", "Belloumi", "Ødegaard", "Tavernier",
+
+		// GW6 keeper move. 28 points, four starts, behind a Hull defence with
+		// three clean sheets in four.
+		"Tzolakis",
+
+		// Was the agreed GW5 move until Liverpool dropped him for GW4 — 30 minutes
+		// off the bench, three starts in four. Do not buy at £7.2m until he starts
+		// again, so the signal to wait for is a start, not a price change.
+		"Gakpo",
+
+		// Forward targets for the Marmoush slot, which is the squad's weakest at
+		// £7.0m for 6 points. Barry has 14 points against an xGI of 3.12 — the
+		// widest gap of any forward in range, so he is the one most owed a return.
+		// Emersonn out-scores him but has not finished a game (45–65 minutes), so
+		// watch his minutes before his price.
+		"Barry", "Emersonn",
+
+		// Spurs: still zero goals in four games, so the attacking premise has not
+		// arrived. Kudus has never started, which makes the 0 → 1 Starts trigger
+		// below the one that matters for him.
+		"Sávio", "Kudus",
 	}
 	if raw := os.Getenv("FPL_WATCHLIST"); strings.TrimSpace(raw) != "" {
 		list = nil
