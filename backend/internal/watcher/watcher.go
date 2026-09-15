@@ -55,10 +55,18 @@ func New(db *gorm.DB, n notify.Notifier, entryID int) *Watcher {
 	list := []string{
 		// GW5 shortlist to replace Szoboszlai (8-4-3-3 and fading). Price is the
 		// live risk here: Gibbs-White and Ødegaard are both drawing transfers in.
-		// Belloumi is the differential at 1.7% owned and £5.0m, but his 27 points
-		// sit on an xGI of 0.49 — watch for the regression, and for minutes,
-		// which have fallen 90 → 82 → 81 → 59.
-		"Gibbs-White", "Belloumi", "Ødegaard", "Tavernier",
+		//
+		// Janelt is the value pick at £5.0m: 13.75 defensive actions per 90
+		// against a midfielder threshold of 12, so he banks DEFCON in roughly
+		// 60% of games whatever Brentford do, and he has played every minute.
+		// Brentford's FDR of 4, 4 reads brutal but Chelsea and Villa concede
+		// 2.25 and 1.75 a game — judge the run on that, not the rating.
+		//
+		// Belloumi was on this list as the differential and is kept only to be
+		// watched, not bought: 27 points on an xGI of 0.49, minutes falling
+		// 90 → 82 → 81 → 59, and Newcastle then Everton concede 1.33 and 0.75,
+		// the tightest pair any of these candidates faces.
+		"Gibbs-White", "Janelt", "Ødegaard", "Tavernier", "Belloumi",
 
 		// GW6 keeper move. 28 points, four starts, behind a Hull defence with
 		// three clean sheets in four.
