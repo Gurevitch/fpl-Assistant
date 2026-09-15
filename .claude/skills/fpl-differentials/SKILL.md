@@ -121,6 +121,27 @@ that the data doesn't show.
    dump, not advice.
 5. **Never suggest going differential on the captaincy** unless the user asks.
    Rank is lost fastest by missing what the field captains.
+6. **Always show the money: sell price, buy price, delta, and bank after.**
+   Every comparison table of transfer candidates needs these columns, because
+   the delta is what decides whether a move is even legal — and whether it funds
+   or blocks the *next* one. A shortlist that reads well on points and turns out
+   to be £0.6m short has wasted the user's time.
+
+   ```
+   OUT              IN                  SELL    BUY     DELTA    BANK AFTER
+   Szoboszlai       Janelt (BRE)        £7.0m   £5.0m   +£2.0m   £2.9m
+   Szoboszlai       Gibbs-White (NFO)   £7.0m   £7.9m   −£0.9m   £0.0m
+   ```
+
+   Rules for getting the numbers right:
+
+   - **Sell price is NOT `now_cost`.** Use `selling_price` from the `my-team`
+     endpoint: only 50% of any rise since purchase is recouped, so a player who
+     rose £0.2m sells £0.1m below his listed price.
+   - **Budget is `selling_price + bank`**, and `bank` is in tenths.
+   - **Flag a negative delta that empties the bank**, because it silently kills
+     any queued move that needed headroom. Say which one it blocks.
+   - A positive delta is a real benefit, not loose change — name what it funds.
 
 ## Guardrails
 
