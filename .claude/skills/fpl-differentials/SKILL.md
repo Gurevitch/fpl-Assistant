@@ -142,6 +142,29 @@ that the data doesn't show.
    - **Flag a negative delta that empties the bank**, because it silently kills
      any queued move that needed headroom. Say which one it blocks.
    - A positive delta is a real benefit, not loose change — name what it funds.
+   - **Half of a rise, rounded down.** A player up £0.1m sells for exactly what
+     you paid; he must rise £0.2m before you see £0.1m. Say so when the listed
+     prices make a squad look richer than it is.
+
+7. **Show the market and the run-in next to the money.** Each row also carries
+   **transfers in, transfers out and the net** for this gameweek, and the **next
+   three fixtures** with each opponent's goals per game. The net is the price
+   signal; the fixtures are the reason. Note how many hours the gameweek's
+   transfer counter has been running — a day-old net is a direction, not a
+   prediction.
+
+   Add a **midweek** column: the European or cup game each club plays before
+   the gameweek (none / Tue / Wed / Thu, and the opponent). The FPL API does not
+   carry these fixtures, so search for them.
+
+8. **Check the three-per-club limit before naming a target**, not after. The
+   best name on a shortlist is often illegal because the user is already full
+   at that club; drop it and say why in one line.
+
+9. **Sell a newly injured player before FPL flags him.** Once the flag appears
+   the price falls within a night or two. If the injury is confirmed by a
+   reliable source and the transfer is free, do it straight away; a player
+   already locked into a past deadline still scores (or autosubs) for that week.
 
 ## Guardrails
 

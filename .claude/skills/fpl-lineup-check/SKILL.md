@@ -185,6 +185,50 @@ Rules of thumb:
   side on FDR 2 that has kept three clean sheets is not an easy fixture, and a
   big club on FDR 4 that has shipped six is not a hard one. `ep_next` will not
   catch this either; it carries no fixture information at all.
+- **For defenders and keepers, read the opponent's attack, not its defence.**
+  "Goals the opponent concedes" is the attacker's number. A defender's clean
+  sheet depends on how many the opponent *scores*. Leeds away at Arsenal is a bad
+  week for a Leeds defender even if he is in form.
+
+## Team news: FPL's flag is the last to know
+
+`status` and `news` in the API usually lag real team news by one to three days,
+and over an international break by longer. Before calling anyone fit or unfit:
+
+- **Search the news for every doubt and every expected starter you are unsure
+  of.** A national-team account and The Athletic reported a withdrawal hours
+  before FPL showed anything; a manager confirmed a "several weeks" muscle
+  injury while FPL still read 100%.
+- **Weight sources:** the club or manager on the record > a national federation
+  > The Athletic / beat reporters > predicted-XI sites > the user's general
+  impression. A generic training video proves fitness, not selection.
+- **Take the user's own team-news tips seriously and verify them** rather than
+  dismissing them against season stats. This user was right about two starts the
+  numbers did not predict. Past minutes describe the past; a manager saying "he
+  starts" is about this week.
+- **Check who the manager actually is before quoting one.** Do not name a
+  manager from memory; search it.
+- **After a midweek European game, expect rotation** and read several predicted
+  XIs. Where they disagree, say so and give the split rather than picking one.
+- **The FPL API has no European or cup fixtures — look them up.** Search the
+  Champions League, Europa League, Conference League and League Cup schedules for
+  every club involved in a decision. A Thursday Europa game before a weekend
+  league match is the highest rotation risk; a weak European opponent often
+  means the second string plays there (so a fringe player's minutes go to Europe,
+  not the league). A free week before the gameweek is a real advantage.
+
+### Use autosub as the hedge
+
+When a starter's minutes are a coin flip, the answer is usually to start him and
+make the right player **first on the bench**, not to bench him pre-emptively:
+
+- If he does not play, the first eligible sub comes in automatically.
+- **Formation constraints decide who "eligible" is.** With three defenders in
+  the XI, a defender who does not play can only be replaced by a defender, so
+  the best bench defender must sit ahead of the worst one.
+- The only loss case is a short cameo (usually 1 point), which blocks the sub.
+- **Once a deadline passes, the XI is locked** — a player injured afterwards is
+  handled by autosub, and the transfer decision moves to the next gameweek.
 
 ## Related: squad building and price timing
 
