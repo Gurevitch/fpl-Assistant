@@ -11,8 +11,8 @@ Tottenham fan and likes having Spurs players when the fixtures justify it.
 
 | Season so far | GW1 | GW2 | GW3 | GW4 | GW5 | GW6 | GW7 | GW8 | GW9 | GW10 | GW11 | GW12 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Points | 63 | 104 | 49 | 69 | 36 (−4) | 59 (WC) | 77 | 42 | 45 | 45 | 29 | ~34 (live) |
-| Overall rank | 1.28M | 655k | 895k | 1.59M | 2.96M | 3.20M | 2.34M | 2.59M | 2.91M | 3.60M | 3.96M | ~3.76M |
+| Points | 63 | 104 | 49 | 69 | 36 (−4) | 59 (WC) | 77 | 42 | 45 | 45 | 29 | 34 (City v Arsenal live) |
+| Overall rank | 1.28M | 655k | 895k | 1.59M | 2.96M | 3.20M | 2.34M | 2.59M | 2.91M | 3.60M | 3.96M | ~4.06M (live) |
 
 **Squad (GW13, saved lineup):**
 
@@ -39,7 +39,7 @@ dead weight → players whose fixtures turn.
 | 11 | Gonzalo → N.Jackson | ✅ done |
 | 12 | Doku → Okafor | ✅ done |
 | 13 | Tonali → Wirtz | ✅ done |
-| 14 | Kostoulas → McBurnie (HUL £5.5m); **Evanilson** (BOU £6.6m) if McBurnie gets a 5th yellow in GW13 | planned |
+| 14 | Kostoulas → McBurnie (HUL £5.5m); **Evanilson** (BOU £6.6m, expect £6.7m — 84% to a rise on LiveFPL 2026-11-29) if McBurnie gets a 5th yellow in GW13. Kostoulas is 57% to a fall; a £0.1m drop is no reason for a −4 | planned |
 | 15 | Gvardiol → Hill (BOU) or Araujo (LIV) | planned |
 
 **Chip calendar** (no doubles or blanks scheduled up to GW19 as of 2026-11-29):
@@ -64,11 +64,23 @@ it; if a double appears, move Triple Captain and Bench Boost to it.
 2. **Fixtures by real goals**, not FDR: for attackers use goals the opponent
    concedes per game, for defenders goals the opponent scores.
 3. **Search team news** for every doubt — FPL's flag lags by days.
-4. **Look up European and cup fixtures** — the FPL API has none.
-5. **Every transfer table** carries sell, buy, delta, bank after, transfers
+4. **Check price predictions on [LiveFPL](https://www.livefpl.net/)** before any
+   transfer where a rise or fall matters — net transfers alone only hint at it.
+5. **Look up European and cup fixtures** — the FPL API has none.
+6. **Every transfer table** carries sell, buy, delta, bank after, transfers
    in/out/net, and the next three fixtures. See the `fpl-differentials` skill.
 
 The two skills, `fpl-lineup-check` and `fpl-differentials`, hold the detail.
+
+## External sites
+
+- **[LiveFPL](https://www.livefpl.net/)** — enter 287571. Live rank, effective
+  ownership around your rank, the players hurting it, and **price-change progress**
+  (% towards a rise or fall) for owned players and threats. The user's price source.
+- **[FPL-Lad](https://www.fpl-lad.com/chat?teamId=287571)** — AI chat ("Alfie") on
+  the user's account with weekly credits. A second opinion; verify before relaying.
+
+Open both in the user's Chrome (Claude in Chrome) so they can watch.
 
 ## Lessons from this season
 
