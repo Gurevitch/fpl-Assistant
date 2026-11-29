@@ -53,41 +53,25 @@ func New(db *gorm.DB, n notify.Notifier, entryID int) *Watcher {
 	// from this list. If a watched player stops producing alerts, check their
 	// current web_name before concluding nothing has changed.
 	list := []string{
-		// GW5 shortlist to replace Szoboszlai (8-4-3-3 and fading). Price is the
-		// live risk here: Gibbs-White and Ødegaard are both drawing transfers in.
+		// GW14 forward to replace Kostoulas (23 and 23 minutes in GW11-12, price
+		// falling). Both are drawing transfers in, so expect a £0.1m rise before
+		// GW14 — not worth a -4 to beat it while GW13's transfer went on Wirtz.
 		//
-		// Janelt is the value pick at £5.0m: 13.75 defensive actions per 90
-		// against a midfielder threshold of 12, so he banks DEFCON in roughly
-		// 60% of games whatever Brentford do, and he has played every minute.
-		// Brentford's FDR of 4, 4 reads brutal but Chelsea and Villa concede
-		// 2.25 and 1.75 a game — judge the run on that, not the rating.
-		//
-		// Belloumi was on this list as the differential and is kept only to be
-		// watched, not bought: 27 points on an xGI of 0.49, minutes falling
-		// 90 → 82 → 81 → 59, and Newcastle then Everton concede 1.33 and 0.75,
-		// the tightest pair any of these candidates faces.
-		"Gibbs-White", "Janelt", "Ødegaard", "Tavernier", "Belloumi",
+		// McBurnie (HUL £5.5m) has the better GW13-15 run (NFO H, BOU A, TOT H;
+		// opponents concede 1.21 a game) but sits on 4 yellow cards: one more
+		// before GW19 is a one-match ban, so a GW13 booking flips the pick.
+		// Evanilson (BOU £6.6m) never scored under 6 in GW7-12 but faces BHA H
+		// and ARS A (0.82 a game) before COV H in GW16.
+		"McBurnie", "Evanilson",
 
-		// GW6 keeper move. 28 points, four starts, behind a Hull defence with
-		// three clean sheets in four.
-		"Tzolakis",
+		// GW15 defender to replace Gvardiol (1, 2, 0, 1 and rarely starts). Hill
+		// has played 90 every week and banks DEFCON; Araujo is the Liverpool
+		// alternative at Gvardiol's exact price.
+		"Hill", "Araujo",
 
-		// Was the agreed GW5 move until Liverpool dropped him for GW4 — 30 minutes
-		// off the bench, three starts in four. Do not buy at £7.2m until he starts
-		// again, so the signal to wait for is a start, not a price change.
-		"Gakpo",
-
-		// Forward targets for the Marmoush slot, which is the squad's weakest at
-		// £7.0m for 6 points. Barry has 14 points against an xGI of 3.12 — the
-		// widest gap of any forward in range, so he is the one most owed a return.
-		// Emersonn out-scores him but has not finished a game (45–65 minutes), so
-		// watch his minutes before his price.
-		"Barry", "Emersonn",
-
-		// Spurs: still zero goals in four games, so the attacking premise has not
-		// arrived. Kudus has never started, which makes the 0 → 1 Starts trigger
-		// below the one that matters for him.
-		"Sávio", "Kudus",
+		// Watched, not targeted: Saka is injured and falling; Gibbs-White is
+		// rising and would be the next midfield option if Kudus is sold.
+		"Saka", "Gibbs-White",
 	}
 	if raw := os.Getenv("FPL_WATCHLIST"); strings.TrimSpace(raw) != "" {
 		list = nil
