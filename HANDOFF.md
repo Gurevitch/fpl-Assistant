@@ -1,32 +1,49 @@
 # FPL Assistant — handoff
 
-State as of **2026-11-29**, before the GW13 deadline (**Tue 1 Dec, 18:30 UTC**, a
-midweek round). Read this first in a new session, then refresh the live numbers —
+State as of **2026-12-04**, before the GW14 deadline (**Sat 5 Dec, 11:00 UTC / 13:00
+Israel**). Read this first in a new session, then refresh the live numbers —
 everything below about prices, form and injuries goes stale within days.
 
 ## The team
 
 **DeZerbi SZN**, entry **287571** (also in `.claude/fpl.json`). The manager is a
-Tottenham fan and likes having Spurs players when the fixtures justify it.
+Tottenham fan: likes Spurs players when fixtures justify it, and would rather not
+start Arsenal defenders/keeper against Spurs. **Wants a comeback** from ~4M.
 
-| Season so far | GW1 | GW2 | GW3 | GW4 | GW5 | GW6 | GW7 | GW8 | GW9 | GW10 | GW11 | GW12 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Points | 63 | 104 | 49 | 69 | 36 (−4) | 59 (WC) | 77 | 42 | 45 | 45 | 29 | 34 (City v Arsenal live) |
-| Overall rank | 1.28M | 655k | 895k | 1.59M | 2.96M | 3.20M | 2.34M | 2.59M | 2.91M | 3.60M | 3.96M | ~4.06M (live) |
+| GW | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Points | 63 | 104 | 49 | 69 | 36 (−4) | 59 (WC) | 77 | 42 | 45 | 45 | 29 | 42 | 46* |
+| Overall rank | 1.28M | 655k | 895k | 1.59M | 2.96M | 3.20M | 2.34M | 2.59M | 2.91M | 3.60M | 3.96M | 4.26M | 4.03M* |
 
-**Squad (GW13, saved lineup):**
+*GW13 not yet confirmed; Gvardiol's 8 should autosub in for Calafiori (0 mins).
+GW13 captain Wirtz scored 10 (×2). GW12 captain Okafor scored 3 while Haaland got 9 —
+that armband cost ~12 points.
 
-| | Starting XI | Bench |
+**Squad (GW14, live team on 2026-12-03 — not yet final):**
+
+| | Saved XI | Bench |
 |---|---|---|
-| GK | Tzolakis (HUL) | Raya (ARS, shoulder 75%) |
-| DEF | De Cuyper (BHA), Van Hecke (TOT), Calafiori (ARS) | Gvardiol (MCI), Bogle (LEE, **suspended GW13**) |
-| MID | Wirtz (LIV), Kudus (TOT), Rogers (CHE), Groß (BHA), Okafor (LEE) | |
-| FWD | Haaland (MCI), N.Jackson (AVL) | Kostoulas (BHA) |
+| GK | Tzolakis (HUL) | Raya (ARS) |
+| DEF | De Cuyper (BHA), Van Hecke (TOT), Bogle (LEE), Gvardiol (MCI) | Calafiori (ARS) |
+| MID | Kudus (TOT), Wirtz (LIV), Okafor (LEE) | Rogers (CHE), Groß (BHA) |
+| FWD | Haaland (MCI, **C**), N.Jackson (AVL), Evanilson (BOU) | |
 
-- **Bank £2.1m.** GW13 free transfer used (Tonali → Wirtz at £7.6m).
-- **Club counts:** 3 Brighton (full); 2 each Arsenal, Spurs, City, Leeds.
-- **Chips left (first set, expire after GW19):** Free Hit, Bench Boost, Triple
-  Captain. Wildcard 1 used in GW6. A second full set unlocks from GW20.
+- **Bank £0.9m.** GW14 free transfer used: Kostoulas → Evanilson (McBurnie was booked
+  in GW13 and is suspended until 14 Dec).
+- **Club counts:** 2 each of Brighton, Spurs, City, Leeds, Arsenal; 1 each LIV, CHE, AVL, BOU, HUL.
+- **Chips left (first set, expire after GW19):** Free Hit, Bench Boost, Triple Captain.
+
+### Open GW14 decisions (finish before the deadline)
+1. **Captain → Wirtz, vice → Haaland.** Agreed with the user and FPL-Lad (Wirtz 13, 14,
+   7, 10 last four; chasing rank, Haaland is 76% owned). The saved team still shows
+   Haaland (C) — confirm the user changed it.
+2. **Groß or Kudus** in the last midfield slot. FPL-Lad: start Groß (4.6 xP, BHA set
+   pieces at NFO) and bench Kudus (2.8 xP v ARS). The user leans Kudus for the derby.
+   **Van Hecke and Kudus both played only 45 minutes v Fulham in GW13** — check why
+   before deciding.
+3. FPL-Lad wants Gvardiol (5.4 xP) **and** Groß starting, bench Kudus and Rogers.
+4. Bench order: Raya · Calafiori (rotated in GW13, not injured), Rogers, Kudus/Groß.
+5. Jackson is **not** captain: 2, 2, 2 in his last three despite good fixtures.
 
 ## The plan
 
@@ -36,26 +53,29 @@ dead weight → players whose fixtures turn.
 
 | GW | Move | Status |
 |---|---|---|
-| 11 | Gonzalo → N.Jackson | ✅ done |
-| 12 | Doku → Okafor | ✅ done |
-| 13 | Tonali → Wirtz | ✅ done |
-| 14 | Kostoulas → McBurnie (HUL £5.5m); **Evanilson** (BOU £6.6m, expect £6.7m — 84% to a rise on LiveFPL 2026-11-29) if McBurnie gets a 5th yellow in GW13. Kostoulas is 57% to a fall; a £0.1m drop is no reason for a −4 | planned |
-| 15 | Gvardiol → Hill (BOU) or Araujo (LIV) | planned |
+| 11 | Gonzalo → N.Jackson | ✅ |
+| 12 | Doku → Okafor | ✅ |
+| 13 | Tonali → Wirtz | ✅ |
+| 14 | Kostoulas → Evanilson | ✅ |
+| 15 | Calafiori or Gvardiol → Hill (BOU) / Araujo (LIV); or roll | to decide |
 
 **Chip calendar** (no doubles or blanks scheduled up to GW19 as of 2026-11-29):
 
-| GW | Chip | Reason |
+| GW | Chip | Note |
 |---|---|---|
-| 15 | Triple Captain — Haaland v Chelsea (H), or Wirtz v Leeds (H) | decide that week on form |
-| 16 or 17 | Bench Boost | close on fixtures; pick nearer the time |
-| 18 | Free Hit | the XI's worst fixture week (score 12.5 vs ~15 elsewhere) |
+| 15 | Triple Captain — Haaland v Chelsea (H), or Wirtz v Leeds (H) | decide that week; FPL-Lad leaned Wirtz |
+| 16 or 17 | Bench Boost | pick nearer the time |
+| 18 | Free Hit | the XI's worst fixture week |
 
-The Free Hit was planned for GW11 and dropped once a recheck showed GW11 was no
-longer a bad week. **Recompute the weekly fixture scores after every transfer** —
-the chip weeks move as the squad does. If a blank appears, move the Free Hit to
-it; if a double appears, move Triple Captain and Bench Boost to it.
+Recompute the weekly fixture scores after every transfer — the chip weeks move as
+the squad does. If a blank appears, move the Free Hit to it; if a double appears,
+move Triple Captain and Bench Boost to it.
 
 ## How to do the weekly check
+
+**Standing rule from the user (2026-12-03): every final call — transfer, XI,
+captain, chip — is cross-checked with FPL-Lad and LiveFPL before it is presented.**
+Show where they agree and disagree, then give a verdict.
 
 1. **Read the live team** from the user's logged-in Chrome (Claude in Chrome,
    "Browser 1"): `fetch('/api/my-team/287571/', {credentials:'include'})`. This
